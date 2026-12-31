@@ -86,3 +86,17 @@ select{width:100%;margin-top:4px;padding:10px;border-radius:11px;border:1px soli
 .adminBtns{display:flex;gap:8px;margin-top:12px}.adminBtns button{flex:1;padding:12px;border-radius:12px;background:#19b85c;font-weight:900}
 .adminBtns button:last-child{background:rgba(255,255,255,.14)}
 #adminUpdated{display:block;text-align:center;opacity:.65;margin-top:9px}
+/* v4 professional compact HUD: no truncated card text, objective clear of signal */
+#hudTop{gap:7px;padding-left:8px;padding-right:8px}
+.card{padding:7px 10px;border-radius:14px;background:linear-gradient(160deg,rgba(6,44,32,.88),rgba(3,24,17,.86));box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#routeCard{flex:1.08}#clockCard{flex:.92}
+.card b{font-size:clamp(11px,3.4vw,14px);letter-spacing:.01em}
+.card span{font-size:clamp(11px,3.3vw,13px)}
+.card small{font-size:clamp(10px,3vw,11px)}
+#clockCard b{font-size:clamp(14px,4.4vw,17px)}#clockCard em{font-size:clamp(10px,3vw,12px)}
+#signalBox{top:112px;left:8px}
+#objective{top:162px;font-size:12px;padding:8px 13px;max-width:94vw}
+#toast{top:204px;font-size:12px}
+#controls{padding:0 8px 5px}
+#speedo{width:122px;height:122px}
+@media(max-height:700px){#signalBox{top:100px}#objective{top:148px}#toast{top:188px}#speedo{width:104px;height:104px}}

@@ -64,7 +64,7 @@ function newTrip(){
 function syncScene(){if(!window.Train3D)return;Train3D.setTrainColor(train.color);Train3D.setCam(cams[camIdx]);
  Train3D.setTime(S.time);Train3D.setQuality(S.graphics);
  var nxt=route.stations[Math.min(trip?trip.idx+1:1,route.stations.length-1)];
- Train3D.setNext(trip?trip.dist:1100,nxt[0],route.scenery);Train3D.setSignal(0x22e05e);}
+ Train3D.setNext(trip?trip.dist:1100,nxt[0],route.scenery,route.stations[trip?trip.idx:0][0]);Train3D.setSignal(0x22e05e);}
 function renderHUD(){
  if(!trip)return;var nxt=route.stations[Math.min(trip.idx+1,route.stations.length-1)];
  $('routeName').textContent=route.name.toUpperCase();
@@ -74,7 +74,7 @@ function renderHUD(){
  var hh=Math.floor(trip.clock/60)%24,mm=Math.floor(trip.clock%60);
  $('clock').textContent=hh+':'+String(mm).padStart(2,'0');
  $('sched').textContent='next '+((hh+ (mm>40?1:0))%24)+':'+String((mm+45)%60).padStart(2,'0');
- $('earnInfo').textContent='৳'+fmt(trip.earned)+' earned · '+trip.passengers+' passengers';
+ $('earnInfo').textContent='৳'+fmt(trip.earned)+' · '+trip.passengers+' passengers';
  var w={day:'☀️ Day · Clear',sunset:'🌇 Sunset',night:'🌙 Night',rain:'🌧️ Monsoon rain',fog:'🌫️ Fog'}[S.time];
  $('weatherInfo').textContent=w+' · ৳'+fmt(S.taka);
  $('limit').innerHTML='LIMIT <b>'+trip.limit+'</b> km/h';
@@ -111,7 +111,7 @@ function tick(ts){requestAnimationFrame(tick);var dt=Math.min(.05,(ts-lastTs)/10
  // limit zones + signals
  trip.limit=trip.dist<350?40:(route.id==='metro'?70:80);
  trip.signal=trip.dist<220?'yellow':'green';
- if(window.Train3D){Train3D.setSpeed(trip.speed);Train3D.setNext(Math.max(0,trip.dist),route.stations[Math.min(trip.idx+1,route.stations.length-1)][0],route.scenery);
+ if(window.Train3D){Train3D.setSpeed(trip.speed);Train3D.setNext(Math.max(0,trip.dist),route.stations[Math.min(trip.idx+1,route.stations.length-1)][0],route.scenery,route.stations[trip.idx][0]);
   Train3D.setSignal(trip.signal==='yellow'?0xffb52e:0x22e05e);}
  if(trip.speed>trip.limit+18){trip.derail+=dt;if(trip.derail>2.5){trip.derail=0;trip.speed=Math.max(0,trip.speed-35);trip.earned=Math.max(0,trip.earned-400);toast('⚠️ Overspeed! Emergency brake −৳400');chime(false);}}
  else trip.derail=Math.max(0,trip.derail-dt);
