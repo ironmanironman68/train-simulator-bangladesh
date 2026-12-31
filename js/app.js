@@ -88,7 +88,8 @@ function sceneDist(){
   return trip.atFinal?1100:route.stations[trip.idx+1][1];
  return Math.max(0,trip.dist);
 }
-function syncScene(){if(!window.Train3D)return;Train3D.setTrainColor(train.color);Train3D.setCam(cams[camIdx]);
+function syncMenu(){document.body.classList.toggle('menuOpen',menuOpen);if(window.Train3D&&Train3D.setMenu)Train3D.setMenu(menuOpen);}
+function syncScene(){syncMenu();if(!window.Train3D)return;Train3D.setTrainColor(train.color);Train3D.setCam(cams[camIdx]);
  Train3D.setTime(S.time);Train3D.setQuality(S.graphics);
  var nxt=route.stations[Math.min(trip?trip.idx+1:1,route.stations.length-1)];
  Train3D.setNext(sceneDist(),nxt[0],route.scenery,route.stations[trip?trip.idx:0][0]);Train3D.setSignal(0x22e05e);syncBoarding();}
@@ -264,7 +265,7 @@ function throttleBlocked(){
 /* ---- events ---- */
 document.addEventListener('click',function(e){
  var p=e.target.closest('[data-panel]');if(p){panel(p.dataset.panel);return;}
- var r=e.target.closest('[data-route]');if(r){S.route=r.dataset.route;save();closeSheet();menuOpen=false;$('menu').hidden=true;newTrip();toast('🗺️ '+route.name);return;}
+ var r=e.target.closest('[data-route]');if(r){S.route=r.dataset.route;save();closeSheet();menuOpen=false;$('menu').hidden=true;syncMenu();newTrip();toast('🗺️ '+route.name);return;}
  var t=e.target.closest('[data-train]');if(t){var tr=TRAINS.filter(function(x){return x.id===t.dataset.train;})[0];
   if(S.owned.indexOf(tr.id)<0){if(S.taka<tr.price)return;S.taka-=tr.price;S.owned.push(tr.id);toast('🎉 Unlocked '+tr.name+'!');}
   S.train=tr.id;train=tr;save();syncScene();panel('trains');renderHUD();return;}
@@ -276,8 +277,8 @@ document.addEventListener('click',function(e){
   renderHUD();return;}
 });
 $('sheetClose').onclick=closeSheet;
-$('playBtn').onclick=function(){audio();menuOpen=false;$('menu').hidden=true;if(!trip)newTrip();else renderHUD();};
-$('startBtn').onclick=function(){closeSheet();menuOpen=false;$('menu').hidden=true;if(!trip||trip.phase==='complete')newTrip();};
+$('playBtn').onclick=function(){audio();menuOpen=false;$('menu').hidden=true;syncMenu();if(!trip)newTrip();else renderHUD();};
+$('startBtn').onclick=function(){closeSheet();menuOpen=false;$('menu').hidden=true;syncMenu();if(!trip||trip.phase==='complete')newTrip();};
 $('hornBtn').onclick=horn;
 $('doorBtn').onclick=function(){if(!trip)return;
  if(trip.speed>1){toast('⚠️ Stop the train first — doors cannot open while moving!');return;}
@@ -313,7 +314,7 @@ document.addEventListener('keydown',function(e){if(!trip)return;
 document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
 window.addEventListener('pagehide',save);
 /* boot */
-newTrip();menuOpen=true;
+newTrip();menuOpen=true;syncMenu();
 var booting3D=false;
 function boot3D(){if(booting3D||!window.Train3D)return;booting3D=true;var fb=$('fallback');fb.hidden=false;fb.textContent='🚆 3D loading…';
  Train3D.init($('gl')).then(function(){syncScene();fb.hidden=true;booting3D=false;})

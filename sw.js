@@ -1,6 +1,6 @@
-/* Train Simulator Bangladesh — offline SW v5. Atomic shell + Three.js runtime cache. */
-const VERSION='v5',SHELL_CACHE='train-shell-'+VERSION,RUNTIME_CACHE='train-runtime-'+VERSION;
-const SHELL=['./','./index.html','./css/styles.css?v=5','./js/app.js?v=5','./js/scene3d.js?v=5','./js/pwa.js?v=5','./js/admin.js?v=5','./js/three.1.txt?v=5','./js/three.2.txt?v=5','./js/three.3.txt?v=5','./js/three.4.txt?v=5','./js/three.5.txt?v=5','./js/three.6.txt?v=5','./js/three.7.txt?v=5','./js/three.8.txt?v=5','./manifest.webmanifest?v=5','./assets/logo.svg?v=5','./assets/icon-192.png?v=5','./assets/icon-512.png?v=5','./assets/icon-maskable-512.png?v=5'];
+/* Train Simulator Bangladesh — offline SW v6. Atomic shell + Three.js runtime cache. */
+const VERSION='v6',SHELL_CACHE='train-shell-'+VERSION,RUNTIME_CACHE='train-runtime-'+VERSION;
+const SHELL=['./','./index.html','./css/styles.css?v=6','./js/app.js?v=6','./js/scene3d.js?v=6','./js/pwa.js?v=6','./js/admin.js?v=6','./js/three.1.txt?v=6','./js/three.2.txt?v=6','./js/three.3.txt?v=6','./js/three.4.txt?v=6','./js/three.5.txt?v=6','./js/three.6.txt?v=6','./js/three.7.txt?v=6','./js/three.8.txt?v=6','./manifest.webmanifest?v=6','./assets/logo.svg?v=6','./assets/icon-192.png?v=6','./assets/icon-512.png?v=6','./assets/icon-maskable-512.png?v=6'];
 const CORE=SHELL.filter(u=>!u.includes('/assets/icon-')),OPTIONAL=SHELL.filter(u=>u.includes('/assets/icon-'));
 const RUNTIME_HOSTS=['cdnjs.cloudflare.com','cdn.jsdelivr.net','unpkg.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL_CACHE).then(c=>c.addAll(CORE).then(()=>Promise.allSettled(OPTIONAL.map(u=>c.add(u))))).then(()=>self.skipWaiting()));});

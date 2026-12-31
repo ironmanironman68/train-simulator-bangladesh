@@ -111,3 +111,19 @@ select{width:100%;margin-top:4px;padding:10px;border-radius:11px;border:1px soli
 @media(max-height:700px){#boardBar{top:184px}}
 #toast{top:232px}
 @media(max-height:700px){#toast{top:218px}}
+
+/* v6 exact Space parity: compact menu, scene visible above card */
+body.menuOpen #hudTop,body.menuOpen #signalBox,body.menuOpen #controls,body.menuOpen #objective,body.menuOpen #boardBar{visibility:hidden}
+#menu{align-items:flex-end;padding:10px 10px calc(72px + env(safe-area-inset-bottom));background:linear-gradient(transparent 52%,rgba(2,18,12,.72))}
+#menuCard{width:min(460px,100%);max-height:46svh;padding:12px 14px;border-radius:20px;overflow:hidden}
+#menuBrand{display:flex;align-items:center;gap:11px;text-align:left}
+#menuBrand img{width:52px;height:52px;border-radius:14px;flex:none}
+#menuBrand h1{font-size:clamp(19px,5.4vw,25px);margin:0;line-height:1.08}
+#menuBrand p{margin:3px 0 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menuStats{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:10px 0 9px;scrollbar-width:none}
+#menuStats::-webkit-scrollbar{display:none}
+#menuStats span{white-space:nowrap;padding:5px 9px;font-size:11px}
+#menu .big{padding:12px;font-size:16px}
+#menu .row{margin-top:9px}#menu select{padding:8px}
+#menuCard small{display:inline-block;margin:8px 6px 0}
+@media(max-height:700px){#menuCard{max-height:50svh;padding:10px 12px}#menuBrand img{width:44px;height:44px}#menuBrand p{display:none}}

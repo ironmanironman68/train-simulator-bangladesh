@@ -1,4 +1,4 @@
-/* Train Simulator Bangladesh — Three.js scene v5. window.Train3D
+/* Train Simulator Bangladesh — Three.js scene v6. window.Train3D
    WORLD COORDINATES (the v4 fix):
    - The train renders at the origin; the world moves past it.
    - Every station has a FIXED worldZ for its segment. Its render z is
@@ -19,14 +19,14 @@ function renderZ(worldZ,travelled){return worldZ+travelled*SCALE;}
 function wrapZ(worldZ,cumulative){var z=(worldZ+cumulative*SCALE+690)%TILE;if(z<0)z+=TILE;return z-690;}
 var state={ready:false,active:false,cam:'chase',speed:0,distNext:1100,station:'Narsingdi',currentStation:'Dhaka Kamalapur',
  scenery:'city',time:'day',trainColor:0x0a7a43,doorsOpen:false,doorAmt:0,orbitYaw:.6,orbitPitch:.32,
- boardPhase:'openDoors',boardKey:'',boardDone:0,boardTotal:0,alightDone:0,alightTotal:0,boardInDone:0,boardInTotal:0,
+ menu:true,boardPhase:'openDoors',boardKey:'',boardDone:0,boardTotal:0,alightDone:0,alightTotal:0,boardInDone:0,boardInTotal:0,
  segmentLength:1100,travelledSeg:0,prevTravelledSeg:0,cumulative:0,prevDist:1100,fps:0};
 var renderer,scene,camera,sun,hemi,train,coaches=[],props=[],currentPlatform,nextPlatform,rain,skyMat,headlight,otherTrain;
 var doorLeaves=[],walkers=[],boardingGroup=null,interior=null,guard=null,guardFlag=null;
 var DOOR_Z=[0.8,7.4,9.5,16.1,18.2,24.8,26.9,33.5];
 var clockT=0,lastT=0,frames=0,fpsT=0,quality='high',pixelCap=2,sleeperMesh=null,groundTex=null,ballastTex=null,roadTex=null,waterTex=null;
 function scriptTimeout(src,ms){return new Promise(function(res,rej){var s=document.createElement('script'),done=false,t=setTimeout(function(){if(!done){done=true;s.remove();rej(new Error('timeout '+src));}},ms);s.src=src;s.onload=function(){if(!done){done=true;clearTimeout(t);window.THREE?res():rej(new Error('no THREE '+src));}};s.onerror=function(){if(!done){done=true;clearTimeout(t);rej(new Error('load '+src));}};document.head.appendChild(s);});}
-function loadLocalThree(){var parts=[];for(var i=1;i<=8;i++)parts.push('js/three.'+i+'.txt?v=5');
+function loadLocalThree(){var parts=[];for(var i=1;i<=8;i++)parts.push('js/three.'+i+'.txt?v=6');
  return Promise.all(parts.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();});}))
  .then(function(chunks){return scriptTimeout(URL.createObjectURL(new Blob([chunks.join('')],{type:'text/javascript'})),15000);});}
 function loadThree(){if(window.THREE)return Promise.resolve();
@@ -43,8 +43,8 @@ function rng(seed){var s=seed||12345;return function(){s=(s*1103515245+12345)%21
 function speckle(g,w,h,n,cols,r,aMax){for(var i=0;i<n;i++){g.globalAlpha=.08+r()*(aMax||.25);g.fillStyle=cols[Math.floor(r()*cols.length)];
  g.fillRect(r()*w,r()*h,1+r()*4,1+r()*4);}g.globalAlpha=1;}
 function fieldTexture(){return tex(1024,1024,function(g,w,h){var r=rng(77);
- var greens=['#4c9440','#5da34a','#3e8438','#6fb457','#87c15e','#4a8f52','#79b84f'];
- g.fillStyle='#558f43';g.fillRect(0,0,w,h);
+ var greens=['#356b2e','#407a36','#2d5f2c','#4c8a3e','#5c9a48','#386f3d','#4f8a42'];
+ g.fillStyle='#3d7034';g.fillRect(0,0,w,h);
  for(var y=0;y<8;y++)for(var x=0;x<8;x++){g.fillStyle=greens[Math.floor(r()*greens.length)];
   g.fillRect(x*128+3,y*128+3,122,122);
   g.strokeStyle='rgba(60,90,40,.55)';g.lineWidth=3;g.strokeRect(x*128+3,y*128+3,122,122);
@@ -57,8 +57,8 @@ function fieldTexture(){return tex(1024,1024,function(g,w,h){var r=rng(77);
  g.fillStyle=pond;g.beginPath();g.ellipse(300,760,150,86,.4,0,7);g.fill();
  speckle(g,w,h,9000,['#2f6b2c','#8fd06e','#c9e39a','#6b5a3a'],r,.3);});}
 function ballastTexture(){return tex(512,512,function(g,w,h){var r=rng(31);
- g.fillStyle='#5d5a55';g.fillRect(0,0,w,h);
- for(var i=0;i<2600;i++){var x=r()*w,y=r()*h,s=4+r()*11,sh=70+r()*90;
+ g.fillStyle='#45423e';g.fillRect(0,0,w,h);
+ for(var i=0;i<2600;i++){var x=r()*w,y=r()*h,s=4+r()*11,sh=48+r()*72;
   g.fillStyle='rgb('+sh+','+(sh-3)+','+(sh-9)+')';g.beginPath();
   g.moveTo(x,y);g.lineTo(x+s,y+s*.35);g.lineTo(x+s*.7,y+s);g.lineTo(x+s*.15,y+s*.8);g.closePath();g.fill();
   g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x+s*.2,y+s*.15,s*.35,2);}
@@ -149,6 +149,13 @@ function signTexture(main,sub){return tex(1024,192,function(g,w,h){
  g.fillStyle='#075c39';g.fillRect(0,0,w,h);g.strokeStyle='#ffd76a';g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);
  g.fillStyle='#fff';g.textAlign='center';g.font='bold 72px system-ui';g.fillText(main,w/2,88);
  g.font='600 42px system-ui';g.fillStyle='#ffd76a';g.fillText(sub,w/2,150);});}
+function signBoard(main,sub,w,h){
+ /* Two correct-reading faces back-to-back — never a mirrored texture. */
+ var g=new THREE.Group(),m=new THREE.MeshStandardMaterial({map:signTexture(main,sub),roughness:.55});
+ var frame=new THREE.Mesh(new THREE.BoxGeometry(w,h,.1),mat(0x0a3a28,.6,.3));frame.castShadow=true;g.add(frame);
+ [1,-1].forEach(function(s){var f=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),m);
+  f.position.z=s*.056;if(s<0)f.rotation.y=Math.PI;g.add(f);});
+ return g;}
 /* ---------- shared geometry / materials ---------- */
 var geoCache={};
 function boxGeo(w,h,d){var k=w+','+h+','+d;if(!geoCache[k])geoCache[k]=new THREE.BoxGeometry(w,h,d);return geoCache[k];}
@@ -211,9 +218,8 @@ function buildTrain(color,isMain){
  box(loco,.42,.34,.85,0,.78,-8.65,MAT.dark);
  [-.95,.95].forEach(function(x){var hl=cyl(loco,.18,.2,.14,x,1.78,-8.24,mat(0xfff2b0,.18,.1),18);hl.rotation.x=Math.PI/2;
   var rim=cyl(loco,.23,.23,.08,x,1.78,-8.2,MAT.dark,18);rim.rotation.x=Math.PI/2;});
- var plate=new THREE.Mesh(new THREE.BoxGeometry(1.15,.42,.06),
-  new THREE.MeshStandardMaterial({map:signTexture('2921','BANGLADESH RAILWAY'),roughness:.5}));
- plate.position.set(0,2.62,-8.2);loco.add(plate);
+ var plate=signBoard('2921','BANGLADESH RAILWAY',1.15,.42);
+ plate.position.set(0,2.62,-8.2);plate.rotation.y=Math.PI;loco.add(plate);
  /* roof fans, exhausts, horn, handrails */
  [-1.4,-3.1].forEach(function(z){var fan=cyl(loco,.62,.62,.16,0,3.62,z,MAT.roofDark,22);
   for(var b=0;b<5;b++){var blade=box(loco,1.05,.05,.16,0,3.72,z,MAT.dark);blade.rotation.y=b*Math.PI/5;}});
@@ -345,9 +351,8 @@ function buildInterior(){
    }
   });}
  /* poster + route map on the wall */
- var poster=new THREE.Mesh(new THREE.BoxGeometry(.04,.85,1.25),
-  new THREE.MeshStandardMaterial({map:signTexture('চা খান','TEA · SNACKS'),roughness:.8}));
- poster.position.set(-1.34,2.3,6.9);g.add(poster);
+ var poster=signBoard('চা খান','TEA · SNACKS',1.25,.85);
+ poster.position.set(-1.34,2.3,6.9);poster.rotation.y=Math.PI/2;g.add(poster);
  g.visible=false;return g;}
 function buildPlatform(name){
  sharedMats();
@@ -375,9 +380,8 @@ function buildPlatform(name){
    cone.position.set(4.35,2.8,z+3);g.add(cone);}}
  /* hanging signs + clock */
  [-16,16].forEach(function(z,idx){
-  var sign=new THREE.Mesh(new THREE.BoxGeometry(7.6,1.42,.16),
-   new THREE.MeshStandardMaterial({map:signTexture(name,'বাংলাদেশ রেলওয়ে · Bangladesh Railway'),roughness:.55}));
-  sign.position.set(6.7,4.42,z);if(idx)sign.rotation.y=Math.PI;sign.castShadow=true;g.add(sign);
+  var sign=signBoard(name,'বাংলাদেশ রেলওয়ে · Bangladesh Railway',7.6,1.42);
+  sign.position.set(6.7,4.42,z);g.add(sign);
   [-2.6,2.6].forEach(function(dx){cyl(g,.03,.03,.62,6.7+dx,5.42,z,MAT.dark,8);});});
  var clock=cyl(g,.52,.52,.14,5.2,4.55,0,mat(0xf6f2e2,.4),28);clock.rotation.z=Math.PI/2;
  var clockRim=new THREE.Mesh(new THREE.TorusGeometry(.52,.055,10,32),MAT.dark);
@@ -393,9 +397,8 @@ function buildPlatform(name){
   var arch=cyl(g,.85,.85,.16,10.84,4.85,wz,MAT.glass,18);arch.rotation.z=Math.PI/2;
   box(g,.2,.14,1.9,10.82,2.8,wz,MAT.cream);}
  box(g,.18,2.7,1.9,10.82,2.35,13.5,mat(0x123f2a,.7));
- var bSign=new THREE.Mesh(new THREE.BoxGeometry(.18,1.15,9),
-  new THREE.MeshStandardMaterial({map:signTexture(name,'স্টেশন · STATION'),roughness:.55}));
- bSign.position.set(10.8,5.55,3);g.add(bSign);
+ var bSign=signBoard(name,'স্টেশন · STATION',9,1.15);
+ bSign.position.set(10.8,5.55,3);bSign.rotation.y=-Math.PI/2;g.add(bSign);
  /* footbridge with stairs + railings */
  box(g,17,.34,2.6,1.5,7.0,-26,mat(0x46545c,.55,.5));
  box(g,17,.12,2.9,1.5,7.22,-26,MAT.corrugated);
@@ -709,7 +712,8 @@ function loop(ts){
  if(interior){interior.visible=isPass;interior.position.y=.63+Math.sin(clockT*22)*Math.min(.018,v*.00055);}
  coaches.forEach(function(c){c.visible=!isPass;});
  state.cab.visible=state.cam==='cab';
- if(state.cam==='cab'){camera.position.set(0,3.68,-6.4);camera.lookAt(0,2.9,-80);}
+ if(state.menu){camera.position.set(14.5,7.2,34);camera.lookAt(-1.5,.4,-16);} /* menu: train+platform in upper frame, card below */
+ else if(state.cam==='cab'){camera.position.set(0,3.68,-6.4);camera.lookAt(0,2.9,-80);}
  else if(isPass){camera.position.set(.15,2.98,7.9);camera.lookAt(2.9,2.3,-24);}
  else if(state.cam==='orbit'){var r=34;
   camera.position.set(Math.sin(state.orbitYaw)*r,6+state.orbitPitch*24,Math.cos(state.orbitYaw)*r+8);
@@ -733,7 +737,7 @@ function rebuildPlatform(which,name){
  updateStationPositions();
 }
 window.Train3D={init:init,state:state,
- setCam:function(c){state.cam=c;},setSpeed:function(s){state.speed=s;},
+ setCam:function(c){state.cam=c;},setMenu:function(m){state.menu=!!m;},setSpeed:function(s){state.speed=s;},
  setDoors:function(open){state.doorsOpen=!!open;},
  setBoarding:function(b){
   var rebuild=b.key!==state.boardKey;
