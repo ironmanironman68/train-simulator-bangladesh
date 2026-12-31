@@ -1,4 +1,4 @@
-/* Train Simulator Bangladesh — Three.js scene v4. window.Train3D
+/* Train Simulator Bangladesh — Three.js scene v5. window.Train3D
    WORLD COORDINATES (the v4 fix):
    - The train renders at the origin; the world moves past it.
    - Every station has a FIXED worldZ for its segment. Its render z is
@@ -18,12 +18,15 @@ function stationWorldZ(segmentLength){return TRAIN_CENTRE_Z-(segmentLength-STOP_
 function renderZ(worldZ,travelled){return worldZ+travelled*SCALE;}
 function wrapZ(worldZ,cumulative){var z=(worldZ+cumulative*SCALE+690)%TILE;if(z<0)z+=TILE;return z-690;}
 var state={ready:false,active:false,cam:'chase',speed:0,distNext:1100,station:'Narsingdi',currentStation:'Dhaka Kamalapur',
- scenery:'city',time:'day',trainColor:0x0a7a43,doorsOpen:true,orbitYaw:.6,orbitPitch:.32,
+ scenery:'city',time:'day',trainColor:0x0a7a43,doorsOpen:false,doorAmt:0,orbitYaw:.6,orbitPitch:.32,
+ boardPhase:'openDoors',boardKey:'',boardDone:0,boardTotal:0,alightDone:0,alightTotal:0,boardInDone:0,boardInTotal:0,
  segmentLength:1100,travelledSeg:0,prevTravelledSeg:0,cumulative:0,prevDist:1100,fps:0};
 var renderer,scene,camera,sun,hemi,train,coaches=[],props=[],currentPlatform,nextPlatform,rain,skyMat,headlight,otherTrain;
+var doorLeaves=[],walkers=[],boardingGroup=null,interior=null,guard=null,guardFlag=null;
+var DOOR_Z=[0.8,7.4,9.5,16.1,18.2,24.8,26.9,33.5];
 var clockT=0,lastT=0,frames=0,fpsT=0,quality='high',pixelCap=2,sleeperMesh=null,groundTex=null,ballastTex=null,roadTex=null,waterTex=null;
 function scriptTimeout(src,ms){return new Promise(function(res,rej){var s=document.createElement('script'),done=false,t=setTimeout(function(){if(!done){done=true;s.remove();rej(new Error('timeout '+src));}},ms);s.src=src;s.onload=function(){if(!done){done=true;clearTimeout(t);window.THREE?res():rej(new Error('no THREE '+src));}};s.onerror=function(){if(!done){done=true;clearTimeout(t);rej(new Error('load '+src));}};document.head.appendChild(s);});}
-function loadLocalThree(){var parts=[];for(var i=1;i<=8;i++)parts.push('js/three.'+i+'.txt?v=4');
+function loadLocalThree(){var parts=[];for(var i=1;i<=8;i++)parts.push('js/three.'+i+'.txt?v=5');
  return Promise.all(parts.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();});}))
  .then(function(chunks){return scriptTimeout(URL.createObjectURL(new Blob([chunks.join('')],{type:'text/javascript'})),15000);});}
 function loadThree(){if(window.THREE)return Promise.resolve();
@@ -184,9 +187,10 @@ function bogies(car,centres){
     var hub=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.2,14),MAT.steel);
     hub.geometry.rotateZ(Math.PI/2);hub.position.copy(wheel.position);hub.userData.wheel=true;car.add(hub);});});
   box(car,1.7,.34,1.5,0,.86,cz,mat(0x39434a,.55,.4));});}
-function buildTrain(color){
+function buildTrain(color,isMain){
  sharedMats();
- var g=new THREE.Group(),bodyM=mat(color,.36,.28);
+ if(isMain)doorLeaves=[];
+ var g=new THREE.Group(),bodyM=mat(color,.36,.28),cars=[];
  var coachSide=new THREE.MeshStandardMaterial({map:coachSideTexture(color),roughness:.38,metalness:.22});
  var locoSide=new THREE.MeshStandardMaterial({map:locoSideTexture(color),roughness:.38,metalness:.22});
  var endM=mat(color,.45,.2);
@@ -217,7 +221,7 @@ function buildTrain(color){
  [-1.52,1.52].forEach(function(x){var rail=cyl(loco,.028,.028,6.1,x,2.72,-3.5,MAT.steel,8);rail.rotation.x=Math.PI/2;
   for(var p=0;p<5;p++)cyl(loco,.025,.025,.62,x,2.42,-6.1+p*1.35,MAT.steel,8);});
  box(loco,2.5,.5,6.2,0,.78,-3.6,MAT.dark); /* underframe */
- bogies(loco,[-5.9,-1.2]);g.add(loco);coaches=[loco];
+ bogies(loco,[-5.9,-1.2]);g.add(loco);cars=[loco];
  /* coaches */
  for(var c=0;c<4;c++){var car=new THREE.Group(),z=4.1+c*8.7;
   var body=new THREE.Mesh(boxGeo(2.92,2.5,8.1),[coachSide,coachSide,MAT.roof,MAT.dark,endM,endM]);
@@ -229,7 +233,23 @@ function buildTrain(color){
    box(car,1.15,1.75,.12,0,2.0,z+dz+(dz>0?.2:-.2),MAT.glass);});
   box(car,2.45,.46,7.7,0,.74,z,MAT.dark);
   [-1.5,1.5].forEach(function(x){box(car,.08,.34,7.9,x,.98,z,MAT.red);});
-  bogies(car,[z-2.75,z+2.75]);g.add(car);coaches.push(car);}
+  bogies(car,[z-2.75,z+2.75]);
+  if(isMain){/* real sliding doors on the platform side (+x) */
+   [z-3.3,z+3.3].forEach(function(dz){
+    box(car,.05,1.98,1.18,1.47,1.98,dz,mat(0x140f08,.9)); /* dark doorway */
+    box(car,.04,1.7,.95,1.455,2.02,dz,new THREE.MeshBasicMaterial({color:0xffca7a})); /* warm interior glow */
+    box(car,.34,.09,1.2,1.58,1.0,dz,MAT.dark); /* step */
+    [-1,1].forEach(function(dir){
+     var leaf=new THREE.Group();
+     box(leaf,.07,1.94,.58,0,0,0,bodyM);
+     box(leaf,.03,.72,.4,.045,.42,0,MAT.glass);
+     box(leaf,.03,.16,.58,.045,-.62,0,MAT.red);
+     box(leaf,.03,.5,.05,.06,-.1,dir*-.2,MAT.steel);
+     leaf.position.set(1.5,1.98,dz+dir*.29);car.add(leaf);
+     doorLeaves.push({leaf:leaf,baseZ:dz+dir*.29,dir:dir});});
+   });}
+  g.add(car);cars.push(car);}
+ g.userData.cars=cars;if(isMain)coaches=cars;
  return g;}
 function person(parent,x,y,z,shirt,pants){
  var p=new THREE.Group();
@@ -240,6 +260,95 @@ function person(parent,x,y,z,shirt,pants){
  [-.12,.12].forEach(function(dx){cyl(p,.085,.1,.82,dx,.42,0,mat(pants,.9),10);
   var arm=cyl(p,.06,.07,.72,dx*2.15,1.3,0,mat(shirt,.85),10);arm.rotation.z=dx>0?-.16:.16;});
  p.position.set(x,y,z);p.rotation.y=-Math.PI/2;parent.add(p);return p;}
+function walkerFigure(shirt,pants,seed){
+ var p=new THREE.Group(),r=rng(seed);
+ var torso=cyl(p,.19,.25,.78,0,1.22,0,mat(shirt,.85),12);
+ var head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,13),MAT.skin);
+ head.position.y=1.86;head.castShadow=true;p.add(head);
+ cyl(p,.21,.22,.13,0,2.0,0,mat(0x211a16,.9),14);
+ var limbs={};
+ [-1,1].forEach(function(s){
+  var leg=new THREE.Group();leg.position.set(s*.11,.86,0);
+  cyl(leg,.08,.095,.84,0,-.42,0,mat(pants,.9),10);
+  box(leg,.13,.08,.26,0,-.85,.05,MAT.dark);p.add(leg);limbs[s<0?'legL':'legR']=leg;
+  var arm=new THREE.Group();arm.position.set(s*.27,1.5,0);
+  cyl(arm,.055,.065,.68,0,-.32,0,mat(shirt,.85),10);p.add(arm);limbs[s<0?'armL':'armR']=arm;});
+ if(r()>.45)box(p,.34,.5,.2,.34,.95,.05,mat([0xd94f4f,0x3f7fd9,0xf2b134,0x2c7a5b][seed%4],.75)); /* bag */
+ p.userData.limbs=limbs;p.scale.setScalar(.94);return p;}
+function rebuildWalkers(){
+ if(!boardingGroup)return;
+ while(boardingGroup.children.length)boardingGroup.remove(boardingGroup.children[0]);
+ walkers=[];
+ var cols=[0xd94f4f,0x3f7fd9,0xf2b134,0x7a4fd9,0x2fbfa0,0xe8e2d2,0xe2703a,0x2c7a5b,0xe24f8a,0x4a90d9];
+ var pants=[0x2c3540,0x4a3a2c,0x24304a,0x5a4a6a];
+ var r=rng(900+state.boardKey.length*131+state.boardTotal*7);
+ function addWalkers(kind,count){
+  var n=Math.min(12,count);
+  for(var i=0;i<n;i++){
+   var fig=walkerFigure(cols[(i+(kind==='out'?3:0))%cols.length],pants[i%4],700+i*17+(kind==='out'?5:0));
+   var dz=DOOR_Z[i%6];
+   walkers.push({fig:fig,kind:kind,doorZ:dz,
+    startX:kind==='in'?5.0+r()*3.2:1.15,startZ:dz+(r()-.5)*4.4,
+    endX:kind==='in'?1.15:5.6+r()*3.0,endZ:dz+(r()-.5)*5.2,
+    delay:n<=1?0:(i/(n))*0.62,phase:r()*6.28});
+   boardingGroup.add(fig);}}
+ addWalkers('out',state.alightTotal);
+ addWalkers('in',state.boardInTotal);
+ /* guard with green flag beside the first coach door */
+ guard=walkerFigure(0xf2f2f2,0x14532d,4242);
+ guard.position.set(2.75,1.06,-0.6);guard.rotation.y=-Math.PI/2;
+ var cap=cyl(guard,.22,.23,.12,0,2.06,0,MAT.greenMetal,14);
+ guardFlag=new THREE.Group();guardFlag.position.set(.3,1.5,0);
+ cyl(guardFlag,.02,.02,.85,0,.4,0,MAT.wood,8);
+ box(guardFlag,.03,.42,.62,0,.68,.33,mat(0x19b85c,.8));
+ guardFlag.rotation.x=.9;guard.add(guardFlag);
+ boardingGroup.add(guard);
+}
+function buildInterior(){
+ sharedMats();
+ var g=new THREE.Group();
+ var wallM=mat(0xe8e0c8,.85),wallLow=mat(0x14532d,.8),floorM=mat(0x4a4038,.95),ceilM=mat(0xf4f0e2,.9);
+ box(g,2.8,.1,8.4,0,1.02,4.1,floorM);                 /* floor */
+ box(g,2.8,.1,8.4,0,3.32,4.1,ceilM);                 /* ceiling */
+ [-1,1].forEach(function(s){
+  box(g,.08,.78,8.4,s*1.4,1.42,4.1,wallLow);        /* lower wall */
+  box(g,.08,.62,8.4,s*1.4,3.02,4.1,wallM);          /* upper wall */
+  for(var i=0;i<7;i++)box(g,.09,.95,.34,s*1.4,2.28,.45+i*1.22,wallM); /* window pillars */
+  var glass=box(g,.03,.92,8.4,s*1.41,2.28,4.1,
+   new THREE.MeshStandardMaterial({color:0xbfe2f2,roughness:.08,metalness:.4,transparent:true,opacity:.16}));
+  glass.castShadow=false;
+  box(g,.5,.07,8.2,s*1.12,2.92,4.1,MAT.steel);      /* luggage rack */
+ });
+ box(g,2.8,2.4,.1,0,2.17,-.05,wallM);                /* front end wall */
+ box(g,.95,1.95,.06,0,2.0,.02,mat(0x123f2a,.7));     /* gangway door */
+ box(g,.62,.72,.04,0,2.5,.06,MAT.glass);
+ /* ceiling light strips + fans */
+ [-.55,.55].forEach(function(x){var strip=box(g,.34,.05,7.8,x,3.26,4.1,new THREE.MeshBasicMaterial({color:0xfff3cf}));strip.castShadow=false;});
+ [1.8,4.1,6.4].forEach(function(z){cyl(g,.34,.34,.07,0,3.22,z,MAT.dark,20);
+  for(var b=0;b<3;b++){var blade=box(g,.95,.03,.2,0,3.18,z,mat(0xd8dcd8,.6));blade.rotation.y=b*Math.PI/3;}});
+ /* seats: pairs each side of the aisle, facing forward (-z) */
+ var seatM=mat(0x1c62d8,.75),seatM2=mat(0x0a7a43,.75);
+ var cols=[0xd94f4f,0xf2b134,0x7a4fd9,0xe2703a,0x2fbfa0];
+ for(var row=0;row<5;row++){var z=1.15+row*1.42;
+  [-1,1].forEach(function(s){
+   box(g,1.06,.16,.62,s*.86,1.52,z,row%2?seatM2:seatM);          /* cushion */
+   var back=box(g,1.06,.78,.14,s*.86,1.95,z+.36,row%2?seatM2:seatM);back.rotation.x=.1;
+   box(g,.95,.45,.5,s*.86,1.24,z,mat(0x39434a,.7,.3));            /* base */
+   if((row+(s>0?1:0))%2===0){ /* seated passenger */
+    var px=s*(.62+((row%3)*.18));
+    cyl(g,.17,.23,.62,px,1.92,z+.12,mat(cols[(row+(s>0?2:0))%5],.85),12);
+    var hd=new THREE.Mesh(new THREE.SphereGeometry(.185,16,13),MAT.skin);
+    hd.position.set(px,2.42,z+.08);hd.castShadow=true;g.add(hd);
+    cyl(g,.195,.205,.12,px,2.55,z+.08,mat(0x211a16,.9),14);
+    [-.1,.1].forEach(function(dx){var thigh=box(g,.15,.15,.52,px+dx,1.56,z-.28,mat(0x2c3540,.9));
+     box(g,.14,.5,.14,px+dx,1.28,z-.52,mat(0x2c3540,.9));});
+   }
+  });}
+ /* poster + route map on the wall */
+ var poster=new THREE.Mesh(new THREE.BoxGeometry(.04,.85,1.25),
+  new THREE.MeshStandardMaterial({map:signTexture('চা খান','TEA · SNACKS'),roughness:.8}));
+ poster.position.set(-1.34,2.3,6.9);g.add(poster);
+ g.visible=false;return g;}
 function buildPlatform(name){
  sharedMats();
  var g=new THREE.Group();
@@ -462,7 +571,9 @@ function init(el){
   currentPlatform=buildPlatform(state.currentStation);scene.add(currentPlatform);
   nextPlatform=buildPlatform(state.station);scene.add(nextPlatform);
   updateStationPositions();
-  train=buildTrain(state.trainColor);scene.add(train);
+  train=buildTrain(state.trainColor,true);scene.add(train);
+  boardingGroup=new THREE.Group();scene.add(boardingGroup);rebuildWalkers();
+  interior=buildInterior();scene.add(interior);
   headlight=new THREE.SpotLight(0xfff0bb,0,110,.4,.5);headlight.position.set(0,2,-9);
   train.add(headlight);headlight.target.position.set(0,.4,-70);train.add(headlight.target);
   /* opposing train on the second track */
@@ -561,9 +672,45 @@ function loop(ts){
  train.position.y=.63+Math.sin(clockT*22)*Math.min(.018,v*.00055); /* wheels rest on rail head */
  if(rain.visible){var pos=rain.geometry.attributes.position;
   for(var i=0;i<pos.count;i++){var y=pos.getY(i)-dt*26;if(y<0)y=34;pos.setY(i,y);}pos.needsUpdate=true;}
+ /* sliding doors animate toward open/closed */
+ state.doorAmt+=((state.doorsOpen?1:0)-state.doorAmt)*Math.min(1,dt*3.2);
+ if(Math.abs(state.doorAmt-(state.doorsOpen?1:0))<.01)state.doorAmt=state.doorsOpen?1:0;
+ doorLeaves.forEach(function(d){d.leaf.position.z=d.baseZ+d.dir*state.doorAmt*.56;});
+ /* boarding walkers: platform -> door (in), door -> platform (out) */
+ if(boardingGroup){
+  var atStation=state.boardPhase!=='driving';
+  boardingGroup.visible=atStation;
+  if(atStation){
+   var inFrac=state.boardInTotal?state.boardInDone/state.boardInTotal:1;
+   var outFrac=state.alightTotal?state.alightDone/state.alightTotal:1;
+   walkers.forEach(function(w){
+    var frac=w.kind==='in'?inFrac:outFrac;
+    var t=Math.max(0,Math.min(1,(frac-w.delay)/0.38));
+    if(state.boardPhase==='openDoors')t=0;
+    if(state.boardPhase==='closeDoors'||state.boardPhase==='depart')t=1;
+    var x,z;
+    if(t<.55){var k=t/.55;x=w.startX+(3.0-w.startX)*k;z=w.startZ+(w.doorZ-w.startZ)*k;}
+    else{var k2=(t-.55)/.45;x=3.0+(w.endX-3.0)*k2;z=w.doorZ+(w.endZ-w.doorZ)*k2;}
+    var moving=t>0&&t<1;
+    w.fig.position.set(x,1.06+(moving?Math.abs(Math.sin(clockT*9+w.phase))*.05:0),z);
+    w.fig.rotation.y=w.kind==='in'?-Math.PI/2:Math.PI/2;
+    var swing=moving?Math.sin(clockT*9+w.phase)*.55:0,limbs=w.fig.userData.limbs;
+    limbs.legL.rotation.x=swing;limbs.legR.rotation.x=-swing;
+    limbs.armL.rotation.x=-swing*.8;limbs.armR.rotation.x=swing*.8;
+    w.fig.visible=w.kind==='in'?t<1:t>0;
+   });
+   if(guard){guard.visible=true;
+    var raise=(state.boardPhase==='closeDoors'||state.boardPhase==='depart')?-.4:.9;
+    guardFlag.rotation.x+=(raise-guardFlag.rotation.x)*Math.min(1,dt*5);}
+  }
+ }
+ /* passenger interior replaces the opaque coach body */
+ var isPass=state.cam==='passenger';
+ if(interior){interior.visible=isPass;interior.position.y=.63+Math.sin(clockT*22)*Math.min(.018,v*.00055);}
+ coaches.forEach(function(c){c.visible=!isPass;});
  state.cab.visible=state.cam==='cab';
  if(state.cam==='cab'){camera.position.set(0,3.68,-6.4);camera.lookAt(0,2.9,-80);}
- else if(state.cam==='passenger'){camera.position.set(1.05,3.38,8.5);camera.lookAt(15,2.4,-32);}
+ else if(isPass){camera.position.set(.15,2.98,7.9);camera.lookAt(2.9,2.3,-24);}
  else if(state.cam==='orbit'){var r=34;
   camera.position.set(Math.sin(state.orbitYaw)*r,6+state.orbitPitch*24,Math.cos(state.orbitYaw)*r+8);
   camera.lookAt(0,2.6,6);}
@@ -587,6 +734,15 @@ function rebuildPlatform(which,name){
 }
 window.Train3D={init:init,state:state,
  setCam:function(c){state.cam=c;},setSpeed:function(s){state.speed=s;},
+ setDoors:function(open){state.doorsOpen=!!open;},
+ setBoarding:function(b){
+  var rebuild=b.key!==state.boardKey;
+  state.boardPhase=b.phase;state.boardKey=b.key||'';
+  state.boardDone=b.done||0;state.boardTotal=b.total||0;
+  state.alightDone=b.alightDone||0;state.alightTotal=b.alightTotal||0;
+  state.boardInDone=b.boardDone||0;state.boardInTotal=b.boardTotal||0;
+  if(rebuild)rebuildWalkers();
+ },
  setNext:function(dist,name,scenery,currentName){
   dist=Math.max(-400,dist);
   if(currentName&&currentName!==state.currentStation){
@@ -608,7 +764,7 @@ window.Train3D={init:init,state:state,
   s.userData.lights.forEach(function(l){l.material.color.setHex(l.userData.c===color?color:0x1c2420);});});},
  setTime:function(t){state.time=t;applyTime();},
  setQuality:function(q){quality=q;applyQuality();},
- setTrainColor:function(c){state.trainColor=c;if(train&&scene){scene.remove(train);train=buildTrain(c);scene.add(train);
+ setTrainColor:function(c){state.trainColor=c;if(train&&scene){scene.remove(train);train=buildTrain(c,true);scene.add(train);
   headlight=new THREE.SpotLight(0xfff0bb,state.time==='night'?2.4:0,110,.4,.5);
   headlight.position.set(0,2,-9);train.add(headlight);
   headlight.target.position.set(0,.4,-70);train.add(headlight.target);}},
