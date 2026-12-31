@@ -3,12 +3,12 @@
 <title>Train Simulator Bangladesh — 3D Train Driving</title>
 <meta name="description" content="Drive 3D trains across Bangladesh: Dhaka, Chattogram, Sylhet, Khulna, Rajshahi, Cox's Bazar and Dhaka Metro. Offline playable.">
 <meta property="og:title" content="Train Simulator Bangladesh 🚆"><meta property="og:description" content="Real 3D train driving across Bangladesh — stations, signals, bridges, tea gardens. Plays offline!">
-<meta property="og:type" content="website"><meta property="og:image" content="https://train-simulator-bangladesh.vercel.app/assets/icon-512.png?v=1">
-<meta name="theme-color" content="#06281e"><link rel="icon" href="assets/logo.svg?v=1" type="image/svg+xml">
-<link rel="icon" href="assets/icon-192.png?v=1" sizes="192x192"><link rel="apple-touch-icon" href="assets/icon-192.png?v=1">
+<meta property="og:type" content="website"><meta property="og:image" content="https://train-simulator-bangladesh.vercel.app/assets/icon-512.png?v=2">
+<meta name="theme-color" content="#06281e"><link rel="icon" href="assets/logo.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/icon-192.png?v=2" sizes="192x192"><link rel="apple-touch-icon" href="assets/icon-192.png?v=2">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="stylesheet" href="css/styles.css?v=1"></head><body>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="stylesheet" href="css/styles.css?v=2"></head><body>
 <div id="app">
  <div id="gl"></div><div id="vignette"></div>
  <div id="fallback" hidden>3D loading… if offline first time, open once with internet. Game still works below.</div>
@@ -33,18 +33,32 @@
  </nav>
  <section id="menu">
   <div id="menuCard">
-   <img src="assets/logo.svg?v=1" alt=""><h1>Train Simulator<br><span>Bangladesh</span></h1>
+   <img src="assets/logo.svg?v=2" alt=""><h1>Train Simulator<br><span>Bangladesh</span></h1>
    <p>Drive real routes, stop at platforms, earn taka, unlock trains.</p>
    <div id="menuStats"></div>
    <button id="playBtn" class="big">▶ START DRIVING</button>
    <div class="row"><label>Graphics <select id="gfxSel"><option value="high">High · realistic</option><option value="balanced">Balanced · smooth</option></select></label>
    <label>Time <select id="timeSel"><option value="day">☀️ Day</option><option value="sunset">🌇 Sunset</option><option value="night">🌙 Night</option><option value="rain">🌧️ Monsoon</option><option value="fog">🌫️ Fog</option></select></label></div>
-   <small>Open once online, then plays fully offline 📴</small>
+   <small>Open once online, then plays fully offline 📴</small><small id="versionText">v2</small>
   </div>
  </section>
  <section id="sheet" hidden><div id="sheetHead"><b id="sheetTitle"></b><button id="sheetClose">✕</button></div><div id="sheetBody"></div></section>
+ <section id="adminPanel" hidden><div id="adminBox">
+  <div id="adminHead"><b>🔐 Admin Dashboard</b><button id="adminClose">✕</button></div>
+  <div id="adminLogin"><p>Only for Iron. Login with your Mamar Tong admin account.</p>
+   <input id="adminUser" placeholder="Username or email" autocomplete="username">
+   <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password">
+   <button id="adminLoginBtn" class="big">Login</button><small id="adminMsg"></small></div>
+  <div id="adminDash" hidden>
+   <div id="adminCards"></div>
+   <h3>Players · last 14 days</h3><div id="adminChart"></div>
+   <h3>🏆 Top players</h3><div id="adminTop"></div>
+   <h3>🕐 Recent players</h3><div id="adminRecent"></div>
+   <div class="adminBtns"><button id="adminRefresh">↻ Refresh</button><button id="adminLogout">Logout</button></div>
+   <small id="adminUpdated"></small>
+  </div></div></section>
  <div id="installBar" hidden><span>📲 Install — play offline anytime!</span><button id="installBtn">Install</button><button id="installX">✕</button></div>
  <div id="offlinePill" hidden>📴 অফলাইন — Offline · game চলবে!</div>
 </div>
-<script src="js/scene3d.js?v=1"></script><script src="js/app.js?v=1"></script><script src="js/pwa.js?v=1"></script>
+<script src="js/scene3d.js?v=2"></script><script src="js/app.js?v=2"></script><script src="js/pwa.js?v=2"></script><script src="js/admin.js?v=2"></script>
 </body></html>

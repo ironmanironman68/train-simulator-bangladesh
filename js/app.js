@@ -119,7 +119,7 @@ function tick(ts){requestAnimationFrame(tick);var dt=Math.min(.05,(ts-lastTs)/10
  if(trip.dist<=60&&trip.speed===0&&!trip.stoppedAt){arrive();}
  if(trip.dist<-260){trip.dist=60;toast('🛑 You passed the station! Brake and stop in the platform zone.');trip.speed=Math.min(trip.speed,20);}
  if(trip.dist<=260&&trip.dist>60&&trip.speed>45&&!trip._warned){trip._warned=true;toast('🟡 Station ahead — brake now!');}
- saveTick+=dt;if(saveTick>8){saveTick=0;S.stats.playSeconds+=8;save();}
+ saveTick+=dt;if(saveTick>8){saveTick=0;save();} /* playSeconds ticked in admin.js */
  renderHUD();
 }
 function arrive(){

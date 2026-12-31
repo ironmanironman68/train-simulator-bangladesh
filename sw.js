@@ -1,6 +1,6 @@
-/* Train Simulator Bangladesh — offline SW v1. Atomic shell + Three.js runtime cache. */
-const VERSION='v1',SHELL_CACHE='train-shell-'+VERSION,RUNTIME_CACHE='train-runtime-'+VERSION;
-const SHELL=['./','./index.html','./css/styles.css?v=1','./js/app.js?v=1','./js/scene3d.js?v=1','./js/pwa.js?v=1','./manifest.webmanifest?v=1','./assets/logo.svg?v=1','./assets/icon-192.png?v=1','./assets/icon-512.png?v=1','./assets/icon-maskable-512.png?v=1'];
+/* Train Simulator Bangladesh — offline SW v2. Atomic shell + Three.js runtime cache. */
+const VERSION='v2',SHELL_CACHE='train-shell-'+VERSION,RUNTIME_CACHE='train-runtime-'+VERSION;
+const SHELL=['./','./index.html','./css/styles.css?v=2','./js/app.js?v=2','./js/scene3d.js?v=2','./js/pwa.js?v=2','./js/admin.js?v=2','./manifest.webmanifest?v=2','./assets/logo.svg?v=2','./assets/icon-192.png?v=2','./assets/icon-512.png?v=2','./assets/icon-maskable-512.png?v=2'];
 const CORE=SHELL.filter(u=>!u.includes('/assets/icon-')),OPTIONAL=SHELL.filter(u=>u.includes('/assets/icon-'));
 const RUNTIME_HOSTS=['cdnjs.cloudflare.com','cdn.jsdelivr.net','unpkg.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL_CACHE).then(c=>c.addAll(CORE).then(()=>Promise.allSettled(OPTIONAL.map(u=>c.add(u))))).then(()=>self.skipWaiting()));});
