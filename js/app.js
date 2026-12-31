@@ -9,7 +9,7 @@ var ROUTES=[
  {id:'cox',name:"Chattogram → Cox's Bazar",icon:'🏖️',scenery:'coast',stations:[['Chattogram',0],['Patiya',1100],['Dohazari',1300],['Chakaria',1500],["Cox's Bazar",1600]]},
  {id:'metro',name:'Dhaka Metro',icon:'🚇',scenery:'metro',stations:[['Uttara North',0],['Mirpur 10',800],['Kazipara',700],['Farmgate',900],['Shahbagh',800],['Motijheel',900]]}];
 var TRAINS=[
- {id:'local',name:'Local Train',icon:'🚃',price:0,color:0x5b7a68,top:80,power:1,desc:'Trusty local service. Top 80 km/h.'},
+ {id:'local',name:'Local Train',icon:'🚃',price:0,color:0x0a6b3f,top:80,power:1,desc:'Trusty local service. Top 80 km/h.'},
  {id:'subarna',name:'Subarna Intercity',icon:'🚆',price:6000,color:0x0a7a43,top:100,power:1.25,desc:'Bangladesh Railway green intercity. Top 100.'},
  {id:'sonar',name:'Sonar Bangla',icon:'✨',price:16000,color:0x14532d,top:115,power:1.5,desc:'Premium express with red stripe. Top 115.'},
  {id:'metroT',name:'Dhaka Metro',icon:'🚇',price:30000,color:0x1c62d8,top:100,power:1.8,desc:'Fast acceleration metro set. Top 100.'},
@@ -50,7 +50,7 @@ load();
 /* ---- trip state ---- */
 var route=ROUTES.filter(function(r){return r.id===S.route;})[0]||ROUTES[0];
 var train=TRAINS.filter(function(t){return t.id===S.train;})[0]||TRAINS[0];
-var trip=null,tripSeq=0,cams=['chase','cab','orbit','passenger'],camIdx=0,paused=false,menuOpen=true;
+var trip=null,tripSeq=0,cams=['orbit','chase','cab','passenger'],camIdx=0,paused=false,menuOpen=true,soundOn=true;
 function fmt(n){return Math.round(n).toLocaleString('en-IN');}
 function toast(msg,ms){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(function(){t.hidden=true;},ms||2600);}
 function objective(msg){var o=$('objective');o.textContent=msg||'';o.hidden=!msg;}
@@ -103,7 +103,7 @@ function guidance(){
  else if(trip.phase==='depart')objective('🟢 Release brake, throttle up! → '+nxt[0]);
  else if(trip.phase==='complete')objective('🏁 Route complete!');
  else if(trip.dist<=350)objective('🛑 STOP at platform marker · '+Math.max(0,Math.round(trip.dist))+' m — brake now');
- else objective('🟢 Departing → '+nxt[0]+' · limit '+trip.limit+' km/h');
+ else objective('');
  bar.hidden=!(trip.phase==='boarding'||trip.phase==='closeDoors');
  if(!bar.hidden){var pct=total?Math.min(100,done/total*100):100;
   $('boardFill').style.width=pct+'%';
@@ -118,7 +118,7 @@ function renderHUD(){
  var hh=Math.floor(trip.clock/60)%24,mm=Math.floor(trip.clock%60);
  $('clock').textContent=hh+':'+String(mm).padStart(2,'0');
  $('sched').textContent='next '+((hh+ (mm>40?1:0))%24)+':'+String((mm+45)%60).padStart(2,'0');
- $('earnInfo').textContent='৳'+fmt(trip.earned)+' · '+trip.passengers+' passengers';
+ $('earnInfo').textContent='৳'+fmt(trip.earned)+' earned · '+trip.passengers+' pax';
  var w={day:'☀️ Day · Clear',sunset:'🌇 Sunset',night:'🌙 Night',rain:'🌧️ Monsoon rain',fog:'🌫️ Fog'}[S.time];
  $('weatherInfo').textContent=w+' · ৳'+fmt(S.taka);
  $('limit').innerHTML='LIMIT <b>'+trip.limit+'</b> km/h';
@@ -127,8 +127,9 @@ function renderHUD(){
  $('speed').textContent=Math.round(trip.speed);
  $('needle').style.transform='rotate('+(-120+Math.min(1,trip.speed/140)*240)+'deg)';
  $('camName').textContent={chase:'CHASE',cab:'CAB',orbit:'ORBIT',passenger:'PASS'}[cams[camIdx]];
- var db=$('doorBtn');
- db.innerHTML=trip.doors?'CLOSE<br>DOORS':'OPEN<br>DOORS';
+ var db=$('doorBtn'),locked=trip.speed>1||trip.phase==='driving';
+ db.innerHTML=locked?'DOORS<br>LOCKED':(trip.doors?'CLOSE<br>DOORS':'OPEN<br>DOORS');
+ db.classList.toggle('locked',locked);
  db.classList.toggle('pulse',trip.phase==='openDoors'||trip.phase==='closeDoors');
  db.classList.toggle('waiting',trip.phase==='boarding');
  guidance();
@@ -139,12 +140,12 @@ function setLever(id,val){var el=$(id),track=el.querySelector('.track'),knob=el.
  var pct=val/8,h=track.clientHeight||168;knob.textContent=val;knob.style.bottom=(4+pct*(h-50))+'px';fill.style.height=(pct*(h-14))+'px';}
 /* ---- audio: horn + chime (synthesized, offline) ---- */
 var AC=null;function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
-function horn(){var ac=audio();if(!ac)return;var t=ac.currentTime,gain=.16+S.up.hornU*.03;
+function horn(){if(!soundOn){if(navigator.vibrate)navigator.vibrate(40);return;}var ac=audio();if(!ac)return;var t=ac.currentTime,gain=.16+S.up.hornU*.03;
  [311,370].forEach(function(f){var o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;
   var fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=900;o.connect(fl);fl.connect(g);g.connect(ac.destination);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.06);g.gain.setValueAtTime(gain,t+.75);g.gain.linearRampToValueAtTime(0,t+1.05);o.start(t);o.stop(t+1.1);});
  if(navigator.vibrate)navigator.vibrate(60);}
-function whistle(){var ac=audio();if(!ac)return;var t=ac.currentTime;
+function whistle(){if(!soundOn)return;var ac=audio();if(!ac)return;var t=ac.currentTime;
  [0,.28].forEach(function(off){var o=ac.createOscillator(),g=ac.createGain();
   o.type='sine';o.frequency.setValueAtTime(2093,t+off);o.frequency.linearRampToValueAtTime(2349,t+off+.16);
   o.connect(g);g.connect(ac.destination);
@@ -152,7 +153,7 @@ function whistle(){var ac=audio();if(!ac)return;var t=ac.currentTime;
   g.gain.setValueAtTime(.12,t+off+.15);g.gain.linearRampToValueAtTime(0,t+off+.2);
   o.start(t+off);o.stop(t+off+.22);});
  if(navigator.vibrate)navigator.vibrate([40,60,40]);}
-function chime(ok){var ac=audio();if(!ac)return;var t=ac.currentTime;[ok?784:392,ok?1046:330].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.14,t+i*.16);g.gain.exponentialRampToValueAtTime(.001,t+i*.16+.5);o.start(t+i*.16);o.stop(t+i*.16+.55);});}
+function chime(ok){if(!soundOn)return;var ac=audio();if(!ac)return;var t=ac.currentTime;[ok?784:392,ok?1046:330].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.14,t+i*.16);g.gain.exponentialRampToValueAtTime(.001,t+i*.16+.5);o.start(t+i*.16);o.stop(t+i*.16+.55);});}
 /* ---- physics loop ---- */
 var lastTs=0,saveTick=0;
 function tick(ts){requestAnimationFrame(tick);var dt=Math.min(.05,(ts-lastTs)/1000||.016);lastTs=ts;
@@ -277,7 +278,7 @@ document.addEventListener('click',function(e){
   renderHUD();return;}
 });
 $('sheetClose').onclick=closeSheet;
-$('playBtn').onclick=function(){audio();menuOpen=false;$('menu').hidden=true;syncMenu();if(!trip)newTrip();else renderHUD();};
+$('playBtn').onclick=function(){audio();paused=false;$('pauseBtn').textContent='❚❚';menuOpen=false;$('menu').hidden=true;syncMenu();if(!trip)newTrip();else renderHUD();};
 $('startBtn').onclick=function(){closeSheet();menuOpen=false;$('menu').hidden=true;syncMenu();if(!trip||trip.phase==='complete')newTrip();};
 $('hornBtn').onclick=horn;
 $('doorBtn').onclick=function(){if(!trip)return;
@@ -289,6 +290,8 @@ $('doorBtn').onclick=function(){if(!trip)return;
  else if(trip.phase==='driving')toast('🛑 Stop at the platform marker first — doors only open at a station ('+Math.max(0,Math.round(trip.dist))+' m to go)');
  else toast('🏁 Route complete');};
 $('camBtn').onclick=function(){camIdx=(camIdx+1)%cams.length;if(window.Train3D)Train3D.setCam(cams[camIdx]);renderHUD();toast('📷 Camera: '+cams[camIdx].toUpperCase());};
+$('musicBtn').onclick=function(){soundOn=!soundOn;this.classList.toggle('off',!soundOn);this.textContent=soundOn?'♪':'♪';toast(soundOn?'♪ Sound on':'♪ Sound off');if(soundOn)audio();};
+$('pauseBtn').onclick=function(){paused=!paused;this.textContent=paused?'▶':'❚❚';toast(paused?'⏸ Paused':'▶ Resumed');if(window.Train3D)Train3D.setSpeed(paused?0:(trip?trip.speed:0));};
 $('gfxSel').value=S.graphics;$('timeSel').value=S.time;
 $('gfxSel').onchange=function(){S.graphics=this.value;save();if(window.Train3D)Train3D.setQuality(S.graphics);};
 $('timeSel').onchange=function(){S.time=this.value;save();if(window.Train3D)Train3D.setTime(S.time);renderHUD();};

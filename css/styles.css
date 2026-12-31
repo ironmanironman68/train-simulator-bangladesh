@@ -127,3 +127,38 @@ body.menuOpen #hudTop,body.menuOpen #signalBox,body.menuOpen #controls,body.menu
 #menu .row{margin-top:9px}#menu select{padding:8px}
 #menuCard small{display:inline-block;margin:8px 6px 0}
 @media(max-height:700px){#menuCard{max-height:50svh;padding:10px 12px}#menuBrand img{width:44px;height:44px}#menuBrand p{display:none}}
+
+/* v7 exact Space screenshot parity */
+body:not(.menuOpen) #bottomNav{display:none}
+body.menuOpen #topBtns{display:none}
+#hudTop{align-items:flex-start}
+#routeCard{flex:1.32;max-width:58vw}
+#clockCard{flex:.68;max-width:38vw;padding:7px 10px}
+#clockCard b{font-size:clamp(15px,4.6vw,19px);white-space:nowrap}
+#clockCard em{font-size:clamp(11px,3.4vw,14px)}
+#clockCard span{font-size:clamp(11px,3.4vw,13px)}
+#topBtns{position:absolute;z-index:5;right:10px;top:calc(82px + env(safe-area-inset-top));display:flex;gap:8px}
+#topBtns button{width:52px;height:52px;border-radius:50%;background:rgba(20,28,34,.78);border:1px solid rgba(255,255,255,.28);font-size:19px;font-weight:900;box-shadow:0 5px 16px rgba(0,0,0,.35)}
+#topBtns button.off{opacity:.45;text-decoration:line-through}
+#signalBox{top:132px}
+#objective{top:178px}
+#boardBar{top:214px}
+#toast{top:248px}
+#controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+.lever label{display:none}
+.track{width:58px;height:196px;border-radius:18px;background:rgba(8,12,14,.72)}
+.step{width:56px;height:42px;border-radius:14px;background:rgba(8,12,14,.78)}
+.knob{height:48px;border-radius:13px;background:#f6efdc}
+#speedo{width:138px;height:138px;background:radial-gradient(circle at 50% 45%,#20262a,#050708 72%);border:3px solid rgba(230,235,238,.42);padding-bottom:18px}
+#speedo .tick{position:absolute;left:calc(50% - 1px);top:7px;width:3px;height:13px;border-radius:3px;background:#e8ecec;transform-origin:50% 62px;transform:rotate(var(--a))}
+#speedo .tick:nth-child(5){background:#ffb52e}
+#needle{height:52px;background:#f4ecd8;width:4px}
+#speedHub{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6px;border-radius:50%;background:#f4ecd8;box-shadow:0 1px 5px #000}
+#speedo b{font-size:32px}#speedo small{font-size:12px}
+.btnRow{gap:8px}.round{width:70px;height:68px;border-radius:50%}
+.round.red{width:68px;background:#e03224}
+#doorBtn{border-radius:20px;background:#d9a62e}
+#doorBtn.locked{background:#59615f;color:#d8dcda;opacity:.92}
+#camBtn{background:rgba(8,12,14,.78)}
+@media(max-height:700px){#topBtns{top:calc(76px + env(safe-area-inset-top))}#topBtns button{width:46px;height:46px}.track{height:158px}#speedo{width:118px;height:118px}#speedo .tick{transform-origin:50% 52px}#needle{height:43px}.round{width:62px;height:60px}#signalBox{top:122px}#objective{top:166px}}
+@media(max-width:380px){#routeCard{max-width:56vw}.track{width:52px}.round{width:60px}}
