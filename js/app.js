@@ -215,5 +215,11 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)save(
 window.addEventListener('pagehide',save);
 /* boot */
 newTrip();menuOpen=true;
-if(window.Train3D){Train3D.init($('gl')).then(function(){syncScene();$('fallback').hidden=true;}).catch(function(){$('fallback').hidden=false;});}
+var booting3D=false;
+function boot3D(){if(booting3D||!window.Train3D)return;booting3D=true;var fb=$('fallback');fb.hidden=false;fb.textContent='🚆 3D loading…';
+ Train3D.init($('gl')).then(function(){syncScene();fb.hidden=true;booting3D=false;})
+ .catch(function(e){booting3D=false;fb.hidden=false;fb.textContent='⚠️ 3D could not load ('+String(e&&e.message||e)+'). Tap here to retry — game still works below.';});}
+$('fallback').addEventListener('click',boot3D);
+window.addEventListener('online',function(){if(window.Train3D&&!Train3D.state.active)boot3D();});
+boot3D();
 requestAnimationFrame(tick);
