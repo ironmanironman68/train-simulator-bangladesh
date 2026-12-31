@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Train Simulator Bangladesh — 3D Train Driving</title>
+<meta name="description" content="Drive 3D trains across Bangladesh: Dhaka, Chattogram, Sylhet, Khulna, Rajshahi, Cox's Bazar and Dhaka Metro. Offline playable.">
+<meta property="og:title" content="Train Simulator Bangladesh 🚆"><meta property="og:description" content="Real 3D train driving across Bangladesh — stations, signals, bridges, tea gardens. Plays offline!">
+<meta property="og:type" content="website"><meta property="og:image" content="https://train-simulator-bangladesh.vercel.app/assets/icon-512.png?v=1">
+<meta name="theme-color" content="#06281e"><link rel="icon" href="assets/logo.svg?v=1" type="image/svg+xml">
+<link rel="icon" href="assets/icon-192.png?v=1" sizes="192x192"><link rel="apple-touch-icon" href="assets/icon-192.png?v=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="stylesheet" href="css/styles.css?v=1"></head><body>
+<div id="app">
+ <div id="gl"></div><div id="vignette"></div>
+ <div id="fallback" hidden>3D loading… if offline first time, open once with internet. Game still works below.</div>
+ <header id="hudTop">
+  <div class="card" id="routeCard"><b id="routeName">DHAKA → CHATTOGRAM</b><span id="nextStop">Next: Narsingdi · 1.1 km</span><small id="stopInfo">Stop 1/6</small><div id="dots"></div></div>
+  <div class="card" id="clockCard"><b><span id="clock">10:39</span> <em id="sched">next 11:24</em></b><span id="earnInfo">৳0 earned · 176 passengers</span><small id="weatherInfo">☀️ Day · Clear</small></div>
+ </header>
+ <div id="signalBox"><div id="signal"><i></i><i></i><i class="on"></i></div><span id="limit">LIMIT <b>80</b> km/h</span></div>
+ <div id="toast" hidden></div><div id="objective" hidden></div>
+ <div id="controls">
+  <div class="leverWrap"><button class="step" data-act="brakeUp">+</button><div class="lever" id="brakeLever"><label>BRAKE</label><div class="track"><div class="fill blue"></div><div class="knob">3</div></div></div><button class="step" data-act="brakeDown">−</button></div>
+  <div id="centerCtl">
+    <div id="speedo"><div id="needle"></div><b id="speed">0</b><small>km/h</small></div>
+    <div class="btnRow"><button id="hornBtn" class="round red">HORN</button><button id="doorBtn" class="round gold">CLOSE<br>DOORS</button><button id="camBtn" class="round dark">CAM<br><span id="camName">CHASE</span></button></div>
+  </div>
+  <div class="leverWrap"><button class="step" data-act="thrUp">+</button><div class="lever" id="thrLever"><label>THROTTLE</label><div class="track"><div class="fill green"></div><div class="knob">0</div></div></div><button class="step" data-act="thrDown">−</button></div>
+ </div>
+ <nav id="bottomNav">
+  <button data-panel="routes">🗺️<span>Routes</span></button><button data-panel="trains">🚆<span>Trains</span></button>
+  <button id="startBtn">▶️<span>Drive</span></button><button data-panel="missions">🎯<span>Missions</span></button>
+  <button data-panel="dash">📊<span>Career</span></button>
+ </nav>
+ <section id="menu">
+  <div id="menuCard">
+   <img src="assets/logo.svg?v=1" alt=""><h1>Train Simulator<br><span>Bangladesh</span></h1>
+   <p>Drive real routes, stop at platforms, earn taka, unlock trains.</p>
+   <div id="menuStats"></div>
+   <button id="playBtn" class="big">▶ START DRIVING</button>
+   <div class="row"><label>Graphics <select id="gfxSel"><option value="high">High · realistic</option><option value="balanced">Balanced · smooth</option></select></label>
+   <label>Time <select id="timeSel"><option value="day">☀️ Day</option><option value="sunset">🌇 Sunset</option><option value="night">🌙 Night</option><option value="rain">🌧️ Monsoon</option><option value="fog">🌫️ Fog</option></select></label></div>
+   <small>Open once online, then plays fully offline 📴</small>
+  </div>
+ </section>
+ <section id="sheet" hidden><div id="sheetHead"><b id="sheetTitle"></b><button id="sheetClose">✕</button></div><div id="sheetBody"></div></section>
+ <div id="installBar" hidden><span>📲 Install — play offline anytime!</span><button id="installBtn">Install</button><button id="installX">✕</button></div>
+ <div id="offlinePill" hidden>📴 অফলাইন — Offline · game চলবে!</div>
+</div>
+<script src="js/scene3d.js?v=1"></script><script src="js/app.js?v=1"></script><script src="js/pwa.js?v=1"></script>
+</body></html>
