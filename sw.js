@@ -1,19 +1,19 @@
-/* Train Simulator Bangladesh — offline SW v11.
+/* Train Simulator Bangladesh — offline SW v12.
    Exact Space client build: atomic shell cache, no CDN runtime.
    Open once online, then the full game (3D included) plays offline. */
-const VERSION = 'v11';
+const VERSION = 'v12';
 const SHELL_CACHE = 'train-shell-' + VERSION;
 const SHELL = [
   './',
   './index.html',
   /* Exact Space bundle, split for upload limits; joined by space-shim.js. */
-  './assets/bundle.1.txt?v=11',
-  './assets/bundle.2.txt?v=11',
-  './assets/bundle.3.txt?v=11',
-  './assets/bundle.4.txt?v=11',
-  './assets/bundle.5.txt?v=11',
-  './assets/bundle.6.txt?v=11',
-  './assets/index-gt3zm11e.css',
+  './assets/bundle.1.txt?v=12',
+  './assets/bundle.2.txt?v=12',
+  './assets/bundle.3.txt?v=12',
+  './assets/bundle.4.txt?v=12',
+  './assets/bundle.5.txt?v=12',
+  './assets/bundle.6.txt?v=12',
+  './assets/index-c016tf6p.css',
   './js/space-shim.js?v=11',
   './manifest.webmanifest?v=11',
   './assets/logo.svg?v=11',
