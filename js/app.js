@@ -2,12 +2,12 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var ROUTES=[
- {id:'ctg',name:'Dhaka → Chattogram',icon:'🌆',scenery:'city',stations:[['Dhaka Kamalapur',0],['Narsingdi',1100],['Bhairab Bazar',1400],['Brahmanbaria',1300],['Cumilla',1500],['Feni',1200],['Chattogram',1600]]},
- {id:'syl',name:'Dhaka → Sylhet',icon:'🍵',scenery:'tea',stations:[['Dhaka Kamalapur',0],['Narsingdi',1100],['Bhairab Bazar',1400],['Sreemangal',1700],['Shamshernagar',1100],['Sylhet',1500]]},
- {id:'khu',name:'Dhaka → Khulna',icon:'🌉',scenery:'river',stations:[['Dhaka Kamalapur',0],['Padma Bridge',1600],['Bhanga',1200],['Jashore',1800],['Khulna',1400]]},
- {id:'raj',name:'Dhaka → Rajshahi',icon:'🥭',scenery:'fields',stations:[['Dhaka Kamalapur',0],['Joydebpur',1000],['Jamuna Bridge',1900],['Ishwardi',1500],['Rajshahi',1300]]},
- {id:'cox',name:"Chattogram → Cox's Bazar",icon:'🏖️',scenery:'coast',stations:[['Chattogram',0],['Patiya',1100],['Dohazari',1300],['Chakaria',1500],["Cox's Bazar",1600]]},
- {id:'metro',name:'Dhaka Metro',icon:'🚇',scenery:'metro',stations:[['Uttara North',0],['Mirpur 10',800],['Kazipara',700],['Farmgate',900],['Shahbagh',800],['Motijheel',900]]}];
+ {id:'ctg',name:'Dhaka → Chattogram',icon:'🌆',scenery:'city',desc:'Dhaka city → industrial belt → Cumilla hills → Chattogram port cranes',stations:[['Dhaka Kamalapur',0],['Narsingdi',1100],['Bhairab Bazar',1400],['Brahmanbaria',1300],['Cumilla',1500],['Feni',1200],['Chattogram',1600]]},
+ {id:'syl',name:'Dhaka → Sylhet',icon:'🍵',scenery:'tea',desc:'Rivers & haor wetlands → Sreemangal tea gardens → Sylhet hills',stations:[['Dhaka Kamalapur',0],['Narsingdi',1100],['Bhairab Bazar',1400],['Sreemangal',1700],['Shamshernagar',1100],['Sylhet',1500]]},
+ {id:'khu',name:'Dhaka → Khulna',icon:'🌉',scenery:'river',desc:'Padma Bridge over the great river → paddy → Sundarbans mangrove',stations:[['Dhaka Kamalapur',0],['Padma Bridge',1600],['Bhanga',1200],['Jashore',1800],['Khulna',1400]]},
+ {id:'raj',name:'Dhaka → Rajshahi',icon:'🥭',scenery:'fields',desc:'Jamuna Bridge → mango orchards → dry fields → Padma riverbank',stations:[['Dhaka Kamalapur',0],['Joydebpur',1000],['Jamuna Bridge',1900],['Ishwardi',1500],['Rajshahi',1300]]},
+ {id:'cox',name:"Chattogram → Cox's Bazar",icon:'🏖️',scenery:'coast',desc:'Port & hills → tunnel country → sea coast to Cox\'s Bazar beach',stations:[['Chattogram',0],['Patiya',1100],['Dohazari',1300],['Chakaria',1500],["Cox's Bazar",1600]]},
+ {id:'metro',name:'Dhaka Metro',icon:'🚇',scenery:'metro',desc:'Elevated viaduct, catenary & screen-door stations over Dhaka',stations:[['Uttara North',0],['Mirpur 10',800],['Kazipara',700],['Farmgate',900],['Shahbagh',800],['Motijheel',900]]}];
 var TRAINS=[
  {id:'local',name:'Local Train',icon:'🚃',price:0,color:0x0a6b3f,top:80,power:1,desc:'Trusty local service. Top 80 km/h.'},
  {id:'subarna',name:'Subarna Intercity',icon:'🚆',price:6000,color:0x0a7a43,top:100,power:1.25,desc:'Bangladesh Railway green intercity. Top 100.'},
@@ -88,11 +88,26 @@ function sceneDist(){
   return trip.atFinal?1100:route.stations[trip.idx+1][1];
  return Math.max(0,trip.dist);
 }
+function zoneArgs(){
+ /* route + segment + progress + at-station drives the landscape:
+    every destination (and every leg of it) looks different. */
+ if(!trip)return[route.id,0,0,true];
+ var segLen=route.stations[Math.min(trip.idx+1,route.stations.length-1)][1]||1100;
+ var atStation=trip.phase==='openDoors'||trip.phase==='boarding'||trip.phase==='closeDoors';
+ var progress=atStation?0:Math.max(0,Math.min(1,1-trip.dist/segLen));
+ return[route.id,trip.idx,progress,atStation];}
+function zoneText(){
+ var a=zoneArgs();
+ if(window.Train3D&&Train3D.zoneLabel)
+  return Train3D.zoneLabel(a[0],a[1],a[2],a[3],route.stations[trip?trip.idx:0][0]);
+ return route.scenery;}
 function syncMenu(){document.body.classList.toggle('menuOpen',menuOpen);if(window.Train3D&&Train3D.setMenu)Train3D.setMenu(menuOpen);}
 function syncScene(){syncMenu();if(!window.Train3D)return;Train3D.setTrainColor(train.color);Train3D.setCam(cams[camIdx]);
  Train3D.setTime(S.time);Train3D.setQuality(S.graphics);
  var nxt=route.stations[Math.min(trip?trip.idx+1:1,route.stations.length-1)];
- Train3D.setNext(sceneDist(),nxt[0],route.scenery,route.stations[trip?trip.idx:0][0]);Train3D.setSignal(0x22e05e);syncBoarding();}
+ var za=zoneArgs();
+ Train3D.setNext(sceneDist(),nxt[0],route.scenery,route.stations[trip?trip.idx:0][0],za[0],za[1],za[2],za[3]);
+ Train3D.setSignal(0x22e05e);syncBoarding();}
 function guidance(){
  if(!trip)return;var nxt=route.stations[Math.min(trip.idx+1,route.stations.length-1)];
  var total=trip.alightTotal+trip.boardTotal,done=Math.floor(trip.boardDone);
@@ -113,7 +128,7 @@ function renderHUD(){
  if(!trip)return;var nxt=route.stations[Math.min(trip.idx+1,route.stations.length-1)];
  $('routeName').textContent=route.name.toUpperCase();
  $('nextStop').textContent='Next: '+nxt[0]+' · '+(sceneDist()>=1000?(sceneDist()/1000).toFixed(1)+' km':Math.max(0,Math.round(sceneDist()))+' m');
- $('stopInfo').textContent='Stop '+(trip.idx+1)+'/'+(route.stations.length-1)+' · '+route.scenery;
+ $('stopInfo').textContent='Stop '+(trip.idx+1)+'/'+(route.stations.length-1)+' · '+zoneText();
  $('dots').innerHTML=route.stations.map(function(_,i){return '<i class="'+(i<trip.idx?'done':i===trip.idx?'now':'')+'"></i>';}).join('');
  var hh=Math.floor(trip.clock/60)%24,mm=Math.floor(trip.clock%60);
  $('clock').textContent=hh+':'+String(mm).padStart(2,'0');
@@ -178,7 +193,8 @@ function tick(ts){requestAnimationFrame(tick);var dt=Math.min(.05,(ts-lastTs)/10
  // limit zones + signals
  trip.limit=sceneDist()<350?40:(route.id==='metro'?70:80);
  trip.signal=(trip.phase==='driving'&&trip.dist<220)?'yellow':'green';
- if(window.Train3D){Train3D.setSpeed(trip.speed);Train3D.setNext(sceneDist(),route.stations[Math.min(trip.idx+1,route.stations.length-1)][0],route.scenery,route.stations[trip.idx][0]);
+ if(window.Train3D){Train3D.setSpeed(trip.speed);var za2=zoneArgs();
+  Train3D.setNext(sceneDist(),route.stations[Math.min(trip.idx+1,route.stations.length-1)][0],route.scenery,route.stations[trip.idx][0],za2[0],za2[1],za2[2],za2[3]);
   Train3D.setSignal(trip.signal==='yellow'?0xffb52e:0x22e05e);}
  if(trip.speed>trip.limit+18){trip.derail+=dt;if(trip.derail>2.5){trip.derail=0;trip.speed=Math.max(0,trip.speed-35);trip.earned=Math.max(0,trip.earned-400);toast('⚠️ Overspeed! Emergency brake −৳400');chime(false);}}
  else trip.derail=Math.max(0,trip.derail-dt);
@@ -240,7 +256,7 @@ function checkMissions(){MISSIONS.forEach(function(m){if(S.missionsDone.indexOf(
 function openSheet(title,html){$('sheetTitle').textContent=title;$('sheetBody').innerHTML=html;$('sheet').hidden=false;}
 function closeSheet(){$('sheet').hidden=true;}
 function panel(kind){
- if(kind==='routes'){openSheet('🗺️ Routes',ROUTES.map(function(r){return '<button class="item'+(r.id===S.route?' sel':'')+'" data-route="'+r.id+'"><span class="ic">'+r.icon+'</span><div><b>'+r.name+'</b><small>'+r.stations.map(function(s){return s[0];}).join(' → ')+'</small></div><span class="act">'+(r.id===S.route?'Selected':'Drive')+'</span></button>';}).join(''));}
+ if(kind==='routes'){openSheet('🗺️ Routes',ROUTES.map(function(r){return '<button class="item'+(r.id===S.route?' sel':'')+'" data-route="'+r.id+'"><span class="ic">'+r.icon+'</span><div><b>'+r.name+'</b><small>'+r.desc+'<br>'+r.stations.map(function(s){return s[0];}).join(' → ')+'</small></div><span class="act">'+(r.id===S.route?'Selected':'Drive')+'</span></button>';}).join(''));}
  else if(kind==='trains'){openSheet('🚆 Trains · ৳'+fmt(S.taka),TRAINS.map(function(t){var owned=S.owned.indexOf(t.id)>=0;
    return '<div class="item'+(t.id===S.train?' sel':'')+'"><span class="ic">'+t.icon+'</span><div><b>'+t.name+'</b><small>'+t.desc+'</small></div><button class="act" data-train="'+t.id+'" '+(!owned&&S.taka<t.price?'disabled':'')+'>'+(t.id===S.train?'Driving':owned?'Select':'৳'+fmt(t.price))+'</button></div>';}).join('')+
   '<b style="display:block;margin:12px 2px 8px">⬆️ Upgrades</b>'+UPGRADES.map(function(u){var lv=S.up[u.id],cost=Math.round(u.base*Math.pow(1.8,lv));
