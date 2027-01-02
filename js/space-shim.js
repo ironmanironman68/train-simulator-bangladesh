@@ -1,4 +1,4 @@
-/* Train Simulator Bangladesh v13 — website shim for the exact Space build.
+/* Train Simulator Bangladesh v14 — website shim for the exact Space build.
  *
  * The game code on this site IS the Space client bundle (same JS/CSS/logo
  * files, byte for byte). The only difference: in the Space, profile/trips
@@ -20,7 +20,7 @@
   var TRIPS_KEY = 'tsb-trips';
   var OLD_KEY = 'train-simulator-bd-save-v1';
   var OLD_BACKUP_KEY = OLD_KEY + '-backup';
-  var VERSION = 'v13';
+  var VERSION = 'v14';
 
   function readJSON(key) {
     try {
@@ -311,7 +311,7 @@
 
   function showVersionMarker() {
     var badge = pill(VERSION + ' · exact Space build', 'max(8px, env(safe-area-inset-top))');
-    badge.setAttribute('aria-label', 'Version 11, exact Space build');
+    badge.setAttribute('aria-label', 'Version 14, exact Space build');
     window.setTimeout(function () { badge.style.opacity = '0'; }, 6000);
     window.setTimeout(function () { badge.remove(); }, 6800);
   }
@@ -399,8 +399,8 @@
 })();
 
 /* ---------- exact Space bundle loader ----------
- * The Space client bundle (assets/index-v4ta7s9j.js, 454,429 bytes,
- * sha256 715a479184f56a306b25eeb1b84186cfaf85106e1d8118875c7ea9537d060f3f)
+ * The Space client bundle (assets/index-nr9af794.js, 456,537 bytes,
+ * sha256 eceaf9077672935625bf131a33ba8a4f5bc6e4334649986aeb46cbdfa4d3067e)
  * is shipped split into assets/bundle.1.txt … bundle.6.txt (each <85 KB,
  * for the Vercel/GitHub upload limits). The chunks are fetched in order,
  * joined as raw bytes — byte-for-byte the original bundle, nothing
