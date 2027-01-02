@@ -1,4 +1,4 @@
-/* Train Simulator Bangladesh v12 — website shim for the exact Space build.
+/* Train Simulator Bangladesh v13 — website shim for the exact Space build.
  *
  * The game code on this site IS the Space client bundle (same JS/CSS/logo
  * files, byte for byte). The only difference: in the Space, profile/trips
@@ -20,7 +20,7 @@
   var TRIPS_KEY = 'tsb-trips';
   var OLD_KEY = 'train-simulator-bd-save-v1';
   var OLD_BACKUP_KEY = OLD_KEY + '-backup';
-  var VERSION = 'v12';
+  var VERSION = 'v13';
 
   function readJSON(key) {
     try {
@@ -399,8 +399,8 @@
 })();
 
 /* ---------- exact Space bundle loader ----------
- * The Space client bundle (assets/index-r3n9x9kk.js, 439,012 bytes,
- * sha256 f84412f86cad58b063a2cb4d9cb842ebd96f710303efe0147187110ad97af233)
+ * The Space client bundle (assets/index-v4ta7s9j.js, 454,429 bytes,
+ * sha256 715a479184f56a306b25eeb1b84186cfaf85106e1d8118875c7ea9537d060f3f)
  * is shipped split into assets/bundle.1.txt … bundle.6.txt (each <85 KB,
  * for the Vercel/GitHub upload limits). The chunks are fetched in order,
  * joined as raw bytes — byte-for-byte the original bundle, nothing
@@ -422,8 +422,8 @@
     if (img.dataset.tsbLogoFixed) return;
     img.dataset.tsbLogoFixed = '1';
     img.addEventListener('error', function () {
-      if (img.getAttribute('src') !== 'assets/logo.svg?v=11') {
-        img.src = 'assets/logo.svg?v=11';
+      if (img.getAttribute('src') !== 'assets/logo.svg?v=13') {
+        img.src = 'assets/logo.svg?v=13';
       }
     });
     img.src = 'assets/logo-eaamp13p.png';
@@ -448,7 +448,7 @@
   }
 
   function fetchChunk(n) {
-    var url = new URL('assets/bundle.' + n + '.txt?v=11', window.location.href);
+    var url = new URL('assets/bundle.' + n + '.txt?v=13', window.location.href);
     return fetch(url.href).then(function (res) {
       if (!res.ok) throw new Error('bundle chunk ' + n + ' HTTP ' + res.status);
       return res.arrayBuffer();
